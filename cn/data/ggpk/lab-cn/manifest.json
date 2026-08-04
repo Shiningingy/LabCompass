@@ -1,0 +1,36 @@
+{
+  "label": "lab-cn",
+  "source": "local install D:\\WeGameApps\\流放之路",
+  "patch": null,
+  "game_path": "D:\\WeGameApps\\流放之路",
+  "extracted_at": "2026-08-04T21:55:30+00:00",
+  "tool": "pathofexile-dat@15.2.0 (patched: +Simplified Chinese)",
+  "schema_version": 7,
+  "languages": [
+    "English",
+    "Simplified Chinese"
+  ],
+  "tables": {
+    "WorldAreas": {
+      "columns": [
+        "Id",
+        "Name",
+        "IsLabyrinthArea",
+        "IsLabyrinthAirlock",
+        "IsLabyrinthBossArea"
+      ],
+      "rows": 1932
+    },
+    "NPCTextAudio": {
+      "columns": [
+        "Id",
+        "Text"
+      ],
+      "rows": 27531
+    }
+  },
+  "caveats": [
+    "GGPK says what EXISTS, not what DROPS. 3.29 still ships all 78 talismans including the 26 FilterBlade retired. Never auto-retire on absence, never assume presence means droppable.",
+    "Join on Id only. Never join two language dumps on _index/_rid (94% of rows differ) and never on English Name (413 duplicates). See ADR-0004."
+  ]
+}

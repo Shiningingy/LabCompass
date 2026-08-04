@@ -4,6 +4,7 @@
 #include "global.h"
 #include "helper/roompresethelper.h"
 #include "keysequence/keysequencehelper.h"
+#include "loglocale.h"
 #include "tray/trayiconmenu.h"
 
 Application::Application(int& argc, char** argv)
@@ -84,6 +85,15 @@ void Application::initSystemTrayIcon()
 void Application::initHelpers()
 {
     RoomPresetHelper::instance = new RoomPresetHelper();
+
+    LogLocale::instance = new LogLocale();
+    if (!LogLocale::instance->error().isEmpty()) {
+        // Without this the log parser matches nothing at all and the app looks merely idle,
+        // which is the silent failure the locale layer exists to prevent. Say so.
+        qCritical() << "LogLocale failed to load:" << LogLocale::instance->error();
+    } else {
+        qInfo() << "LogLocale loaded:" << LogLocale::instance->roomCount() << "room names";
+    }
 }
 
 void Application::initWindows()

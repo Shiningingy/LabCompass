@@ -30,6 +30,7 @@ private slots:
 
 private:
     void parseLine(const QString line);
+    static bool matchZoneEntry(const QString& logContent, QString* zoneName);
     QString findGameClientPath();
     void setActiveClient(const QString& clientId);
     bool isLogFromValidClient(const QString& clientId) const;

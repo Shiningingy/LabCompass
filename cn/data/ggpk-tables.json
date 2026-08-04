@@ -1,0 +1,73 @@
+{
+  "_readme": [
+    "Curated GGPK table list for the LabCompass CN fork.",
+    "",
+    "Deliberately SEPARATE from parsing_tool/ggpk/tables.json: that file is the contract",
+    "for what the filter project's catalog is allowed to know about (ADR-0004), and lab",
+    "zones and NPC dialogue are not filter data. Same extractor, same validation, same",
+    "manifest — just a different contract, via --spec.",
+    "",
+    "  python <filter-repo>/parsing_tool/ggpk/extract.py --source local \\",
+    "      --game-path \"D:\\WeGameApps\\<game folder>\" --label lab-cn \\",
+    "      --spec  <this file> \\",
+    "      --out-dir <lab-compass-fork>/data/ggpk",
+    "",
+    "Use the LOCAL leg. The China client is the only source of Simplified Chinese, and it",
+    "yields English from the same dump with Id perfectly aligned — which is the whole point:",
+    "the EN<->ZH pairing has to come from a join on Id, never from reading the two lists",
+    "side by side and never from translating by hand.",
+    "",
+    "The labyrinth has shipped since 2016, so ANY client version answers this. It does not",
+    "have to be the current league."
+  ],
+  "tables": [
+    {
+      "name": "WorldAreas",
+      "why": "The 48 composed lab room names plus Aspirants' Plaza and Aspirant's Trial. The three IsLabyrinth* flags select exactly the rows we need without pattern-matching on names, which is what we are trying to stop doing.",
+      "columns": [
+        "Id",
+        "Name",
+        "IsLabyrinthArea",
+        "IsLabyrinthAirlock",
+        "IsLabyrinthBossArea"
+      ]
+    },
+    {
+      "name": "NPCTextAudio",
+      "why": "Izaro's 21 matched dialogue lines. Matching English Text against LabCompass's hardcoded strings gives the Id; the Id gives the Simplified Chinese. Two of the CN candidates in a real client log are plausible translations of 'The trap of tyranny is inescapable', so the join is not optional.",
+      "columns": [
+        "Id",
+        "Text"
+      ]
+    }
+  ],
+  "files": [],
+  "checks": {
+    "_why": [
+      "Column-name validation cannot catch a column INSERTED mid-table by a newer schema:",
+      "every later offset shifts and the reader returns plausible garbage. These catch that.",
+      "",
+      "min_rows only for now, deliberately loose. Value checks want a known-true (Id, Name)",
+      "pair, and inventing one before reading the table is how you assert your own guess.",
+      "Tighten this once the first extraction has been eyeballed."
+    ],
+    "min_rows": {
+      "WorldAreas": 1000,
+      "NPCTextAudio": 1000
+    },
+    "values": [
+      {
+        "table": "WorldAreas",
+        "match": { "Id": "Labyrinth_Airlock" },
+        "expect": { "Name": "Aspirants' Plaza", "IsLabyrinthAirlock": true }
+      }
+    ],
+    "translation_probe": {
+      "_why": "If a language folder is absent the exporter silently falls back to English, and a zh dump that is really English would poison every translation downstream. Probing the plaza catches that on the one row this project cannot do without.",
+      "table": "WorldAreas",
+      "match": { "Id": "Labyrinth_Airlock" },
+      "column": "Name",
+      "english": "Aspirants' Plaza"
+    }
+  }
+}

@@ -26,3 +26,11 @@ target_link_libraries(${TARGET_NAME} PUBLIC
         Qt5::QuickWidgets
         Qt5::QuickControls2
         )
+
+# logwatcher.cpp calls GetModuleFileNameExA (psapi.h) to locate the running client.
+# Upstream never linked psapi and still built, so their toolchain pulled it in implicitly;
+# MinGW 8.1 does not, and the link fails with an undefined reference. Windows-only, since
+# that whole code path is already behind #ifdef Q_OS_WIN.
+if(WIN32)
+    target_link_libraries(${TARGET_NAME} PUBLIC psapi)
+endif()

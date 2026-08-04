@@ -1,0 +1,141 @@
+{
+  "_generated_by": "tools/build_locale.py — do not edit by hand",
+  "_source": "GGPK WorldAreas + NPCTextAudio joined on Id, plus strings read off a real CN client log. See FINDINGS-02-cn-strings.md.",
+  "languages": {
+    "en": {
+      "zone_entry_regex": "^: You have entered (.*?)\\.$",
+      "plaza": [
+        "Aspirants' Plaza"
+      ],
+      "trial": [
+        "Aspirant's Trial"
+      ],
+      "rooms": {
+        "Basilica Annex": "Basilica Annex",
+        "Basilica Atrium": "Basilica Atrium",
+        "Basilica Halls": "Basilica Halls",
+        "Basilica Passage": "Basilica Passage",
+        "Domain Crossing": "Domain Crossing",
+        "Domain Enclosure": "Domain Enclosure",
+        "Domain Path": "Domain Path",
+        "Domain Walkways": "Domain Walkways",
+        "Estate Crossing": "Estate Crossing",
+        "Estate Enclosure": "Estate Enclosure",
+        "Estate Path": "Estate Path",
+        "Estate Walkways": "Estate Walkways",
+        "Mansion Annex": "Mansion Annex",
+        "Mansion Atrium": "Mansion Atrium",
+        "Mansion Halls": "Mansion Halls",
+        "Mansion Passage": "Mansion Passage",
+        "Sanitorium Annex": "Sanitorium Annex",
+        "Sanitorium Atrium": "Sanitorium Atrium",
+        "Sanitorium Halls": "Sanitorium Halls",
+        "Sanitorium Passage": "Sanitorium Passage",
+        "Sepulchre Annex": "Sepulchre Annex",
+        "Sepulchre Atrium": "Sepulchre Atrium",
+        "Sepulchre Halls": "Sepulchre Halls",
+        "Sepulchre Passage": "Sepulchre Passage"
+      },
+      "portal_spawn_lines": [
+        ": A portal to Izaro appears."
+      ],
+      "start_lines": [
+        "Izaro: Ascend with precision.",
+        "Izaro: Justice will prevail.",
+        "Izaro: The Goddess is watching."
+      ],
+      "finish_lines": [
+        "Izaro: Delight in your gilded dungeon, ascendant.",
+        "Izaro: I die for the Empire!",
+        "Izaro: The trap of tyranny is inescapable.",
+        "Izaro: Triumphant at last!",
+        "Izaro: You are free!",
+        "Izaro: Your destination is more dangerous than the journey, ascendant."
+      ],
+      "izaro_battle_start_lines": [
+        "Izaro: An emperor is only as efficient as those he commands.",
+        "Izaro: Complex machinations converge to a single act of power.",
+        "Izaro: It is the sovereign who empowers the sceptre. Not the other way round.",
+        "Izaro: Slowness lends strength to one's enemies.",
+        "Izaro: Some things that slumber should never be awoken.",
+        "Izaro: The emperor beckons and the world attends.",
+        "Izaro: The essence of an empire must be shared equally amongst all of its citizens.",
+        "Izaro: When one defiles the effigy, one defiles the emperor."
+      ],
+      "section_finish_lines": [
+        "Izaro: By the Goddess! What ambition!",
+        "Izaro: Such resilience!",
+        "Izaro: You are inexhaustible!",
+        "Izaro: You were born for this!"
+      ]
+    },
+    "ch": {
+      "zone_entry_regex": "^: 你已进入： (.*?)。$",
+      "plaza": [
+        "试炼者广场（难度较大，建议高于当前地图等级5级后尝试）"
+      ],
+      "trial": [
+        "升华试炼"
+      ],
+      "rooms": {
+        "墓穴大厅": "Sepulchre Halls",
+        "墓穴耳室": "Sepulchre Annex",
+        "墓穴通道": "Sepulchre Passage",
+        "墓穴门廊": "Sepulchre Atrium",
+        "庄园围栏": "Estate Enclosure",
+        "庄园小径": "Estate Path",
+        "庄园岔路": "Estate Crossing",
+        "庄园步道": "Estate Walkways",
+        "教堂大厅": "Basilica Halls",
+        "教堂耳室": "Basilica Annex",
+        "教堂过道": "Basilica Passage",
+        "教堂门廊": "Basilica Atrium",
+        "病栋大厅": "Sanitorium Halls",
+        "病栋小径": "Sanitorium Passage",
+        "病栋耳室": "Sanitorium Annex",
+        "病栋过道": "Sanitorium Passage",
+        "病栋门廊": "Sanitorium Atrium",
+        "豪宅大厅": "Mansion Halls",
+        "豪宅耳室": "Mansion Annex",
+        "豪宅过道": "Mansion Passage",
+        "豪宅门廊": "Mansion Atrium",
+        "领地围栏": "Domain Enclosure",
+        "领地小径": "Domain Path",
+        "领地岔路": "Domain Crossing",
+        "领地步道": "Domain Walkways"
+      },
+      "portal_spawn_lines": [
+        ": 通往伊泽洛出现的传送门。"
+      ],
+      "start_lines": [
+        "伊泽洛: 正义凌驾于一切之上",
+        "伊泽洛: 正义女神正在注视着你",
+        "伊泽洛: 精确的上升。"
+      ],
+      "finish_lines": [
+        "伊泽洛: 你自由了!",
+        "伊泽洛: 你赢了!",
+        "伊泽洛: 在华丽的牢笼中感到喜悦吧, 升华者.",
+        "伊泽洛: 我为了帝国而死!",
+        "伊泽洛: 暴政，似乎是每个王朝都不可避免的终点。",
+        "伊泽洛: 终点比你的旅途更加危险, 试炼者."
+      ],
+      "izaro_battle_start_lines": [
+        "伊泽洛: 世界将响应帝王的呼唤",
+        "伊泽洛: 亵渎雕像就等同于亵渎帝王.",
+        "伊泽洛: 只有统治才能赋予王权, 不能本末倒置",
+        "伊泽洛: 各种各样的机器啊，给我纯粹的力量吧",
+        "伊泽洛: 帝国的财富必须平等的分配给子民。",
+        "伊泽洛: 帝王的效率取决于他的部属。",
+        "伊泽洛: 有些在沉睡的东西不该被唤醒。",
+        "伊泽洛: 迟缓将助长敌人的实力"
+      ],
+      "section_finish_lines": [
+        "伊泽洛: 你正是为此而生!",
+        "伊泽洛: 你真是个精力旺盛的试炼者!",
+        "伊泽洛: 我看到了你的韧性，年轻人!",
+        "伊泽洛: 正义女神正注视着你! 野心勃勃的试炼者!"
+      ]
+    }
+  }
+}

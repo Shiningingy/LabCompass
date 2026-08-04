@@ -8,3 +8,30 @@
 *.tmp
 
 *.user
+
+# --- LabCompass CN fork: local-only paths -----------------------------------
+# Appended to the upstream .gitignore. Everything here is either huge, machine-specific,
+# regenerable, or private.
+
+# Toolchain and build output normally live BESIDE this repo (see build.ps1), but ignore
+# them here too in case anyone puts them inside. Qt alone is ~7 GB.
+/Qt/
+/build/
+/.venv/
+build.log
+
+# Extracted GGPK tables (~37 MB). Game data — regenerable from a client install with
+# cn/tools/ + cn/data/ggpk-tables.json, and not ours to redistribute. The manifest is
+# small and is kept, as the record of exactly what was extracted.
+/cn/data/ggpk/*/tables/
+/cn/data/ggpk/*/files/
+
+# ⚠️ PRIVATE — DO NOT COMMIT.
+# A scan of a real Client.txt. Besides game NPCs it captures whisper targets and global
+# chat, i.e. other players' character names and the author's chat history. It was a
+# working file used to find Izaro's CN name; nothing in the build depends on it.
+/cn/data/cn-client-log-scan.json
+
+# Anyone's raw client log, for the same reason.
+Client.txt
+*.client.log

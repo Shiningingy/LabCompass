@@ -4,7 +4,11 @@ file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS
         *.cpp *.h
         )
 
-add_executable(${TARGET_NAME} WIN32 ${SOURCES})
+# Upstream built this WIN32 (GUI subsystem), which detaches the console, so QTest's PASS/FAIL
+# report goes nowhere and the binary just exits 0 whatever happened. A test runner has to be a
+# console app to be readable. (`main()` also never forwards argc/argv into qExec, so QTest's own
+# `-o file,txt` is ignored — console output is the only way to see results.)
+add_executable(${TARGET_NAME} ${SOURCES})
 
 target_include_directories(${TARGET_NAME} PRIVATE
         src

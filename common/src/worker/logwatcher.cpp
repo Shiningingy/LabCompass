@@ -1,5 +1,6 @@
 #include "stdafx.h"
 
+#include "loglocale.h"
 #include "logwatcher.h"
 
 #ifdef Q_OS_WIN
@@ -7,42 +8,22 @@
 #include "windows.h"
 #endif
 
-static const QStringList START_LINES {
-    "Izaro: Ascend with precision.",
-    "Izaro: The Goddess is watching.",
-    "Izaro: Justice will prevail.",
-};
-static const QStringList FINISH_LINES {
-    "Izaro: I die for the Empire!",
-    "Izaro: Delight in your gilded dungeon, ascendant.",
-    "Izaro: Your destination is more dangerous than the journey, ascendant.",
-    "Izaro: Triumphant at last!",
-    "Izaro: You are free!",
-    "Izaro: The trap of tyranny is inescapable.",
-};
-static const QStringList IZARO_BATTLE_START_LINES {
-    "Izaro: Complex machinations converge to a single act of power.",
-    "Izaro: Slowness lends strength to one\'s enemies.",
-    "Izaro: When one defiles the effigy, one defiles the emperor.",
-    "Izaro: The essence of an empire must be shared equally amongst all of its citizens.",
-    "Izaro: It is the sovereign who empowers the sceptre. Not the other way round.",
-    "Izaro: Some things that slumber should never be awoken.",
-    "Izaro: An emperor is only as efficient as those he commands.",
-    "Izaro: The emperor beckons and the world attends.",
-};
-static const QStringList SECTION_FINISH_LINES {
-    "Izaro: By the Goddess! What ambition!",
-    "Izaro: Such resilience!",
-    "Izaro: You are inexhaustible!",
-    "Izaro: You were born for this!",
-};
-static const QStringList PORTAL_SPAWN_LINES {
-    ": A portal to Izaro appears."
-};
-static const QStringList LAB_ROOM_PREFIX { "Estate", "Domain", "Basilica", "Mansion", "Sepulchre", "Sanitorium" };
-static const QStringList LAB_ROOM_SUFFIX { "Walkways", "Path", "Crossing", "Annex", "Halls", "Passage", "Enclosure", "Atrium" };
+/* ★ Every string this file used to hardcode now lives in :/locale.json — see loglocale.h and
+ * tools/build_locale.py. Two reasons, and only the first is about Chinese:
+ *
+ *   1. The strings were English-only, so nothing matched on any other client.
+ *   2. ★ The room test was `roomName.split(' ')` then `affixes.size() == 2` against a 6x8
+ *      prefix/suffix grid. Chinese room names contain no spaces, so a CN name yields ONE token,
+ *      the test fails, and the room falls through to labExit() — every room entry would have
+ *      read as leaving the labyrinth. That is structural, not lexical: translating the two word
+ *      lists would not have fixed it. Whole-name lookup replaces it, and it also drops the 24
+ *      of 48 grid combinations the game never actually ships.
+ *
+ * The lookup returns the CANONICAL ENGLISH name, because room identity is a string join against
+ * the poelab map file and that file is English. Nothing downstream of this function ever sees a
+ * localised name.
+ */
 static const QRegularExpression LOG_REGEX { "^\\d+/\\d+/\\d+ \\d+:\\d+:\\d+.*?\\[.*?(\\d+)\\] (.*)$" };
-static const QRegularExpression ROOM_CHANGE_REGEX { "^: You have entered (.*?)\\.$" };
 
 LogWatcher::LogWatcher(ApplicationModel* model)
 {
@@ -96,6 +77,18 @@ void LogWatcher::work()
     }
 }
 
+bool LogWatcher::matchZoneEntry(const QString& logContent, QString* zoneName)
+{
+    foreach (const auto& pattern, LogLocale::instance->zoneEntryPatterns()) {
+        const auto m = pattern.match(logContent);
+        if (m.hasMatch()) {
+            *zoneName = m.captured(1).trimmed();
+            return true;
+        }
+    }
+    return false;
+}
+
 void LogWatcher::parseLine(const QString line)
 {
     auto logMatch = LOG_REGEX.match(line);
@@ -103,48 +96,53 @@ void LogWatcher::parseLine(const QString line)
         auto clientId = logMatch.captured(1);
 
         auto logContent = logMatch.captured(2).trimmed();
-        auto roomChangeMatch = ROOM_CHANGE_REGEX.match(logContent);
+        const auto* locale = LogLocale::instance;
 
-        if (START_LINES.contains(logContent)) {
+        QString zoneName;
+        const bool isZoneEntry = matchZoneEntry(logContent, &zoneName);
+
+        if (locale->isStartLine(logContent)) {
             setActiveClient(clientId);
             emit labStarted();
 
-        } else if (roomChangeMatch.hasMatch()) {
-            auto roomName = roomChangeMatch.captured(1);
-            auto affixes = roomName.split(' ');
-
-            if (roomName == "Aspirants\' Plaza") {
+        } else if (isZoneEntry) {
+            if (locale->isPlaza(zoneName)) {
                 setActiveClient(clientId);
                 emit plazaEntered();
 
-            } else if (roomName == "Aspirant\'s Trial" || (affixes.size() == 2 && LAB_ROOM_PREFIX.contains(affixes[0]) && LAB_ROOM_SUFFIX.contains(affixes[1]))) {
+            } else if (locale->isTrial(zoneName)) {
                 if (isLogFromValidClient(clientId)) {
-                    emit roomChanged(roomName);
+                    emit roomChanged(locale->trialRoomName());
                 }
 
             } else {
+                // Canonical English name, or null if this is not a labyrinth room at all.
+                const auto canonical = locale->canonicalRoom(zoneName);
                 if (isLogFromValidClient(clientId)) {
-                    emit labExit();
+                    if (canonical.isEmpty())
+                        emit labExit();
+                    else
+                        emit roomChanged(canonical);
                 }
             }
 
-        } else if (FINISH_LINES.contains(logContent)) {
+        } else if (locale->isFinishLine(logContent)) {
             if (isLogFromValidClient(clientId)) {
                 emit sectionFinished();
                 emit labFinished();
             }
 
-        } else if (IZARO_BATTLE_START_LINES.contains(logContent)) {
+        } else if (locale->isIzaroBattleStartLine(logContent)) {
             if (isLogFromValidClient(clientId)) {
                 emit izaroBattleStarted();
             }
 
-        } else if (SECTION_FINISH_LINES.contains(logContent)) {
+        } else if (locale->isSectionFinishLine(logContent)) {
             if (isLogFromValidClient(clientId)) {
                 emit sectionFinished();
             }
 
-        } else if (PORTAL_SPAWN_LINES.contains(logContent)) {
+        } else if (locale->isPortalSpawnLine(logContent)) {
             if (isLogFromValidClient(clientId)) {
                 emit portalSpawned();
             }
