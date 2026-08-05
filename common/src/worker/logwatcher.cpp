@@ -54,15 +54,27 @@ void LogWatcher::work()
             // try to detect client
             clientPath = findGameClientPath();
             if (clientPath.isEmpty()) {
+                // The silence here was the problem: with no path found and nothing said, the
+                // app looks like it is merely idle, and there is no way to tell that
+                // auto-detection failed and the path should be set by hand. work() runs every
+                // second, so reportState only speaks when the outcome CHANGES.
+                reportState("no-client",
+                    "Client auto-detection found no window of class POEWindowClass. "
+                    "Is the game running? Otherwise set the client path manually in Options.");
                 model->update_logFileOpen(false);
                 return;
             }
             file.reset(new QFile(QDir(clientPath).filePath("logs/Client.txt")));
             if (!file->open(QIODevice::ReadOnly)) {
+                reportState("no-log", QStringLiteral(
+                    "Detected a client at %1 but could not open logs/Client.txt there")
+                        .arg(clientPath));
                 model->update_logFileOpen(false);
                 return;
             }
             model->get_settings()->set_poeClientPath(clientPath);
+            reportState("detected",
+                QStringLiteral("Client auto-detected at %1").arg(clientPath));
         }
         model->update_logFileOpen(true);
         file->seek(file->size());
@@ -75,6 +87,17 @@ void LogWatcher::work()
         }
         parseLine(QString::fromUtf8(line).trimmed());
     }
+}
+
+void LogWatcher::reportState(const char* state, const QString& message)
+{
+    if (lastReportedState == QLatin1String(state))
+        return;
+    lastReportedState = QLatin1String(state);
+    if (qstrcmp(state, "detected") == 0)
+        qInfo() << message;
+    else
+        qWarning() << message;
 }
 
 bool LogWatcher::matchZoneEntry(const QString& logContent, QString* zoneName)
@@ -153,7 +176,18 @@ void LogWatcher::parseLine(const QString line)
 QString LogWatcher::findGameClientPath()
 {
 #ifdef Q_OS_WIN
-    auto hwnd = FindWindowA("POEWindowClass", nullptr);
+    /* ★ The WIDE variants matter, and this is not cosmetic.
+     *
+     * Upstream used GetModuleFileNameExA and wrapped the result with QString(const char*),
+     * which is QString::fromUtf8. The ANSI API returns the path in the system's ANSI codepage
+     * (GBK on a Chinese Windows), so a client installed at D:\WeGameApps\流放之路 came back as
+     * mojibake, QFile could not open it, and auto-detection failed with no explanation —
+     * observed exactly that before this change.
+     *
+     * It is not a CN-only bug: any non-ASCII install path breaks it (accents, Cyrillic, a
+     * user's name in a path). The wide API sidesteps the codepage entirely.
+     */
+    auto hwnd = FindWindowW(L"POEWindowClass", nullptr);
     if (!hwnd) {
         return QString();
     }
@@ -165,9 +199,10 @@ QString LogWatcher::findGameClientPath()
     if (!handle)
         return QString();
 
-    char buf[1024];
-    auto r = GetModuleFileNameExA(handle, NULL, buf, 1024);
-    QString path = r ? QFileInfo(QString(buf)).dir().absolutePath() : QString();
+    wchar_t buf[MAX_PATH];
+    auto r = GetModuleFileNameExW(handle, NULL, buf, MAX_PATH);
+    QString path = r ? QFileInfo(QString::fromWCharArray(buf, int(r))).dir().absolutePath()
+                     : QString();
 
     CloseHandle(handle);
     return path;

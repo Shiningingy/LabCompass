@@ -10,6 +10,7 @@ class LogWatcher : public QObject {
     QTimer timer;
     QString clientPath;
     QString activeClientId;
+    QString lastReportedState;
     std::unique_ptr<QFile> file;
 
 signals:
@@ -31,6 +32,8 @@ private slots:
 private:
     void parseLine(const QString line);
     static bool matchZoneEntry(const QString& logContent, QString* zoneName);
+    //! Log a client-detection outcome, but only when it differs from the last one.
+    void reportState(const char* state, const QString& message);
     QString findGameClientPath();
     void setActiveClient(const QString& clientId);
     bool isLogFromValidClient(const QString& clientId) const;

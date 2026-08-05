@@ -29,6 +29,11 @@ void customMessageOutput(QtMsgType type, const QMessageLogContext& context, cons
         QFile outFile(logFilePath);
         outFile.open(QIODevice::WriteOnly | QIODevice::Append);
         QTextStream ts(&outFile);
+        // QTextStream defaults to the locale codec, so on a Chinese Windows the log was
+        // written as GBK. This fork logs Chinese room names and zone paths as a matter of
+        // course, and a mixed-encoding log is unreadable in half the tools you would open it
+        // with, so pin it to UTF-8.
+        ts.setCodec("UTF-8");
         ts << txt << endl;
         outFile.close();
     } else {
