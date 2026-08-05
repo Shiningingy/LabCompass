@@ -69,11 +69,23 @@ and the UI are all untouched — the fork stays small and stays mergeable with u
    **It is UTF-8**, so `QString::fromUtf8` stands unchanged.
 5. ~~**Replace the hardcoded strings with a locale data file** and rework the room matcher.~~
    **DONE** — `common/src/loglocale.{h,cpp}` + the generated `:/locale.json`.
-6. **Teach the logsimulator to emit CN**, so the whole app (not just the matcher) is testable
-   without the game. Its `addLogLine` writes UTF-8 already, so this is string selection only.
+6. ~~**Teach the logsimulator to emit CN.**~~ **DONE** — language picker in its UI, strings
+   from `LogLocale`, guarded by an emit-then-match round trip over every room in every
+   language.
 7. **Confirm the CN client's window class.** `findGameClientPath()` looks for `POEWindowClass`
-   (`logwatcher.cpp:158`); if the CN build differs, auto-detection silently fails and the user
-   must set the path by hand.
+   (`logwatcher.cpp:158`); if the CN build differs, auto-detection silently fails and the path
+   must be set by hand. ⚠️ **Needs the game running.** With the client open:
+   ```powershell
+   Add-Type @'
+     using System; using System.Runtime.InteropServices;
+     public class W {
+       [DllImport("user32.dll", CharSet=CharSet.Ansi)]
+       public static extern IntPtr FindWindowA(string cls, string name);
+     }
+   '@
+   [W]::FindWindowA("POEWindowClass", $null)   # non-zero => auto-detect works unchanged
+   ```
+   If it returns 0, the fallback is already fine: set the client path by hand in Options.
 8. **UI text last.** Nothing depends on it.
 
 ## Build repairs (uncommitted in `LabCompass/`, 3 files)
