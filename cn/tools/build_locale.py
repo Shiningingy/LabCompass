@@ -224,6 +224,11 @@ def write_runtime(zones, kinds, dialogue):
         lang = {
             "zone_entry_regex": (r"^: You have entered (.*?)\.$" if code == "en"
                                  else r"^: 你已进入： (.*?)。$"),
+            # The same sentence as a FORMAT, so the logsimulator can EMIT it. A regex cannot be
+            # run backwards, and writing the CN sentence out a second time by hand is exactly
+            # how the emitter and the matcher drift apart — so both come from this one place.
+            "zone_entry_format": (": You have entered %1." if code == "en"
+                                  else ": 你已进入： %1。"),
             "plaza": sorted(buckets["plaza"]),
             "trial": sorted(buckets["trial"]),
             "rooms": dict(sorted(buckets["rooms"].items())),

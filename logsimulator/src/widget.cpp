@@ -1,5 +1,6 @@
 #include "stdafx.h"
 
+#include "loglocale.h"
 #include "ui_widget.h"
 #include "widget.h"
 
@@ -51,11 +52,48 @@ Widget::Widget(Settings* settings, QWidget* parent)
     connect(ui->plazaButton, &QPushButton::clicked,
         [this]() { emit roomChanged("Aspirants\' Plaza"); });
 
+    // ★ Both of these used to go through roomChanged() with a hardcoded English zone name.
+    // "Coastal Hideout" is not a lab zone in any language, and "Estate Annex" is not a room
+    // the game ships at all — Estate only pairs with Crossing/Enclosure/Path/Walkways, so it
+    // was chosen precisely because it passes the old prefix x suffix test while being absent
+    // from every map. Both exist to exercise the same path — a zone entry that is not a
+    // labyrinth room — so they now share one signal and the emitter picks a zone name that is
+    // real in the selected language.
     connect(ui->hideoutButton, &QPushButton::clicked,
-        [this]() { emit roomChanged("Coastal Hideout"); });
+        [this]() { emit nonLabZoneEntered(); });
 
     connect(ui->invalidRoomButton, &QPushButton::clicked,
-        [this]() { emit roomChanged("Estate Annex"); });
+        [this]() { emit nonLabZoneEntered(); });
+
+    populateLanguages();
+}
+
+void Widget::populateLanguages()
+{
+    ui->languageCombo->clear();
+    if (!LogLocale::instance || !LogLocale::instance->error().isEmpty()) {
+        ui->languageCombo->addItem("en");
+        ui->languageHintLabel->setText(
+            LogLocale::instance ? "locale.json failed to load: " + LogLocale::instance->error()
+                                : "LogLocale not initialised");
+        return;
+    }
+    foreach (const auto& code, LogLocale::instance->languageCodes())
+        ui->languageCombo->addItem(code);
+
+    const auto showHint = [this](const QString& code) {
+        const auto* lang = LogLocale::instance->language(code);
+        ui->languageHintLabel->setText(
+            lang ? QStringLiteral("e.g.  %1").arg(lang->zoneEntryLine("Estate Path"))
+                 : QString());
+    };
+    connect(ui->languageCombo, &QComboBox::currentTextChanged, showHint);
+    showHint(ui->languageCombo->currentText());
+}
+
+QString Widget::getLanguage() const
+{
+    return ui->languageCombo->currentText();
 }
 
 Widget::~Widget()

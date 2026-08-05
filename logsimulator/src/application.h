@@ -1,6 +1,7 @@
 #ifndef APPLICATION_H
 #define APPLICATION_H
 
+#include "loglocale.h"
 #include "settings.h"
 #include "widget.h"
 
@@ -19,9 +20,12 @@ private slots:
     void onSectionFinished();
     void onLabFinished();
     void onRoomChanged(const QString& roomName);
+    void onNonLabZoneEntered();
 
 private:
     void addLogLine(const QString& s);
+    //! The language currently selected in the widget; falls back to "en".
+    const LogLocale::Language* lang() const;
 };
 
 #endif // APPLICATION_H

@@ -31,9 +31,38 @@
  */
 class LogLocale {
 public:
+    /*! One client language, in the direction needed to WRITE a log line.
+     *
+     * Matching merges every language (see above); emitting cannot — the logsimulator has to
+     * produce one specific client's output. Both directions are built from the same
+     * locale.json entry, so a string can never be right for the matcher and wrong for the
+     * emitter, which is the drift that makes a simulator worse than useless.
+     */
+    struct Language {
+        QString code;
+        QString zoneEntryFormat;                  //!< e.g. ": You have entered %1."
+        QHash<QString, QString> roomByCanonical;  //!< English canonical -> this language
+        QString plaza;
+        QString trial;
+        QStringList startLines;
+        QStringList finishLines;
+        QStringList battleLines;
+        QStringList sectionLines;
+        QStringList portalLines;
+
+        //! Log content for entering a room by its canonical English name. Empty if unknown.
+        QString zoneEntryLine(const QString& canonicalEnglishName) const;
+        //! Log content for entering an arbitrary zone name, already in this language.
+        QString zoneEntryLineRaw(const QString& localisedName) const;
+    };
+
     static LogLocale* instance;
 
     LogLocale();
+
+    QStringList languageCodes() const;
+    //! Null if the code is unknown.
+    const Language* language(const QString& code) const;
 
     //! Zone-entry patterns, one per language. Each captures the zone name.
     const QList<QRegularExpression>& zoneEntryPatterns() const { return zonePatterns; }
@@ -59,9 +88,11 @@ public:
     int roomCount() const { return roomNames.size(); }
 
 private:
-    void loadLanguage(const QJsonObject& lang);
+    void loadLanguage(const QString& code, const QJsonObject& lang);
     static void insertAll(QSet<QString>& dest, const QJsonValue& array);
+    static QStringList toStringList(const QJsonValue& array);
 
+    QList<Language> languages;
     QList<QRegularExpression> zonePatterns;
     QHash<QString, QString> roomNames;   // localised name -> canonical English name
     QSet<QString> plazaNames;

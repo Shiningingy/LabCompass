@@ -164,3 +164,84 @@ void LogLocaleTest::dialogue()
     QCOMPARE(l->isSectionFinishLine(line), group == "section");
     QCOMPARE(l->isPortalSpawnLine(line), group == "portal");
 }
+
+/* ★ Emitter/matcher round trip.
+ *
+ * The logsimulator writes its log lines from the same table LogWatcher reads, which is what
+ * stops the two drifting apart — but that only holds if the emit and match directions really
+ * are inverses, and they are built from different fields (zone_entry_format vs
+ * zone_entry_regex, roomByCanonical vs rooms). This walks every room in every language through
+ * emit-then-match and requires the canonical name to survive the trip.
+ *
+ * ⚠️ What it does NOT prove: that the strings are what the game writes. Emitter and matcher can
+ * be wrong together and still round-trip cleanly. That half is established outside the test
+ * suite, by cn/tools/replay_log.py over a real client log.
+ */
+void LogLocaleTest::emitterRoundTrip_data()
+{
+    QTest::addColumn<QString>("language");
+    QTest::addColumn<QString>("canonical");
+
+    const auto* locale = LogLocale::instance;
+    foreach (const auto& code, locale->languageCodes()) {
+        const auto* lang = locale->language(code);
+        if (!lang)
+            continue;
+        foreach (const auto& canonical, lang->roomByCanonical.keys())
+            QTest::newRow(qPrintable(code + ": " + canonical)) << code << canonical;
+    }
+}
+
+void LogLocaleTest::emitterRoundTrip()
+{
+    QFETCH(QString, language);
+    QFETCH(QString, canonical);
+
+    const auto* lang = LogLocale::instance->language(language);
+    QVERIFY(lang != nullptr);
+
+    const auto logContent = lang->zoneEntryLine(canonical);
+    QVERIFY2(!logContent.isEmpty(), "the emitter produced nothing for a room it claims to know");
+
+    QString got;
+    QCOMPARE(int(resolve(logContent, &got)), int(Room));
+    QCOMPARE(got, canonical);
+}
+
+//! Same idea for dialogue: every line the simulator can write must be matchable as its group.
+void LogLocaleTest::emitterDialogueIsMatchable_data()
+{
+    QTest::addColumn<QString>("line");
+    QTest::addColumn<QString>("group");
+
+    const auto* locale = LogLocale::instance;
+    foreach (const auto& code, locale->languageCodes()) {
+        const auto* lang = locale->language(code);
+        if (!lang)
+            continue;
+        QList<QPair<QStringList, QString>> groups;
+        groups << qMakePair(lang->startLines, QStringLiteral("start"))
+               << qMakePair(lang->finishLines, QStringLiteral("finish"))
+               << qMakePair(lang->battleLines, QStringLiteral("battle"))
+               << qMakePair(lang->sectionLines, QStringLiteral("section"))
+               << qMakePair(lang->portalLines, QStringLiteral("portal"));
+
+        foreach (const auto& g, groups)
+            for (int i = 0; i < g.first.size(); i++)
+                QTest::newRow(qPrintable(QStringLiteral("%1 %2 %3").arg(code, g.second).arg(i)))
+                    << g.first[i] << g.second;
+    }
+}
+
+void LogLocaleTest::emitterDialogueIsMatchable()
+{
+    QFETCH(QString, line);
+    QFETCH(QString, group);
+
+    const auto* l = LogLocale::instance;
+    QCOMPARE(l->isStartLine(line), group == "start");
+    QCOMPARE(l->isFinishLine(line), group == "finish");
+    QCOMPARE(l->isIzaroBattleStartLine(line), group == "battle");
+    QCOMPARE(l->isSectionFinishLine(line), group == "section");
+    QCOMPARE(l->isPortalSpawnLine(line), group == "portal");
+}

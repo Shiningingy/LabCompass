@@ -5,6 +5,12 @@
 Application::Application(int& argc, char** argv)
     : QApplication(argc, argv)
 {
+    // The strings live in common's Qt resource; a static lib needs this to register it.
+    Q_INIT_RESOURCE(common);
+    LogLocale::instance = new LogLocale();
+    if (!LogLocale::instance->error().isEmpty())
+        qCritical() << "LogLocale failed to load:" << LogLocale::instance->error();
+
     settings.reset(new Settings());
     settings->load();
 
@@ -21,31 +27,82 @@ Application::Application(int& argc, char** argv)
         this, &Application::onLabFinished);
     connect(widget.get(), &Widget::roomChanged,
         this, &Application::onRoomChanged);
+    connect(widget.get(), &Widget::nonLabZoneEntered,
+        this, &Application::onNonLabZoneEntered);
+}
+
+/* ★ Every line below used to be a hardcoded English string, which made the simulator able to
+ * exercise only the English path — so the CN matching it is supposed to test could not be
+ * tested here at all. They now come from LogLocale, i.e. the same generated table LogWatcher
+ * matches against. That is the point: if a string is wrong, the simulator and the watcher are
+ * wrong together and the round trip still passes, so a green run means the two AGREE, not that
+ * both are right. Correctness of the strings themselves is established elsewhere, by
+ * cn/tools/replay_log.py running over a real client log.
+ */
+
+const LogLocale::Language* Application::lang() const
+{
+    if (!LogLocale::instance)
+        return nullptr;
+    if (const auto* l = LogLocale::instance->language(widget->getLanguage()))
+        return l;
+    return LogLocale::instance->language(QStringLiteral("en"));
 }
 
 void Application::onLabStarted()
 {
-    addLogLine("Izaro: Ascend with precision.");
+    if (const auto* l = lang())
+        addLogLine(l->startLines.value(0));
 }
 
 void Application::onIzaroBattleStarted()
 {
-    addLogLine("Izaro: Complex machinations converge to a single act of power.");
+    if (const auto* l = lang())
+        addLogLine(l->battleLines.value(0));
 }
 
 void Application::onSectionFinished()
 {
-    addLogLine("Izaro: By the Goddess! What ambition!");
+    if (const auto* l = lang())
+        addLogLine(l->sectionLines.value(0));
 }
 
 void Application::onLabFinished()
 {
-    addLogLine("Izaro: I die for the Empire!");
+    if (const auto* l = lang())
+        addLogLine(l->finishLines.value(0));
 }
 
 void Application::onRoomChanged(const QString& roomName)
 {
-    addLogLine(QString(": You have entered %1.").arg(roomName));
+    const auto* l = lang();
+    if (!l)
+        return;
+
+    // The map file and the plaza button both speak canonical English; translate to the
+    // selected client's language, exactly inverting what LogWatcher will do to it.
+    if (roomName == QStringLiteral("Aspirants' Plaza") && !l->plaza.isEmpty()) {
+        addLogLine(l->zoneEntryLineRaw(l->plaza));
+        return;
+    }
+    if (roomName == QStringLiteral("Aspirant's Trial") && !l->trial.isEmpty()) {
+        addLogLine(l->zoneEntryLineRaw(l->trial));
+        return;
+    }
+
+    const auto line = l->zoneEntryLine(roomName);
+    // A name with no entry is not a lab room in this language — emit it verbatim so the
+    // watcher sees a real non-lab zone entry rather than nothing at all.
+    addLogLine(line.isEmpty() ? l->zoneEntryLineRaw(roomName) : line);
+}
+
+void Application::onNonLabZoneEntered()
+{
+    // A zone that exists in the game but is not part of the labyrinth. English is fine here in
+    // any language — the point is only that the name is absent from the room table, which is
+    // what makes LogWatcher emit labExit().
+    if (const auto* l = lang())
+        addLogLine(l->zoneEntryLineRaw(QStringLiteral("Coastal Hideout")));
 }
 
 void Application::addLogLine(const QString& s)

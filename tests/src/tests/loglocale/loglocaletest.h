@@ -17,6 +17,11 @@ private slots:
 
     void dialogue_data();
     void dialogue();
+
+    void emitterRoundTrip_data();
+    void emitterRoundTrip();
+    void emitterDialogueIsMatchable_data();
+    void emitterDialogueIsMatchable();
 };
 
 #endif // LOGLOCALETEST_H

@@ -4,6 +4,7 @@
   "languages": {
     "en": {
       "zone_entry_regex": "^: You have entered (.*?)\\.$",
+      "zone_entry_format": ": You have entered %1.",
       "plaza": [
         "Aspirants' Plaza"
       ],
@@ -71,6 +72,7 @@
     },
     "ch": {
       "zone_entry_regex": "^: 你已进入： (.*?)。$",
+      "zone_entry_format": ": 你已进入： %1。",
       "plaza": [
         "试炼者广场（难度较大，建议高于当前地图等级5级后尝试）"
       ],
